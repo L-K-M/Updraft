@@ -80,6 +80,14 @@ swift build -c release
 `bash scripts/build.sh` runs the same checks. CI runs them on macOS with
 Xcode 16.4 and Xcode 26, and builds and tests the Core target on Linux.
 
+## Mac checks on GitHub
+
+GitHub has few Mac machines, so its Mac jobs run only for releases and when
+started by hand: `gh workflow run ci.yml --ref <branch>`. On pull requests
+they are skipped. After changing code that only a Mac can build, run the build
+and the tests on a Mac before merging, or start the job by hand and wait for
+it.
+
 <!-- shared-rules:start -->
 
 ## Working practices
