@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The download picker accepts Darwin64 builds on macOS and Linux builds
+  with names such as `MachineTools-linux.zip`. It previously read Win64
+  inside Darwin64 and Mac inside MachineTools as foreign platforms.
+
 ## 0.2.0
 
 - `GitHubReleaseClient.ClientError` gains `rateLimited(resetsAt:)`. GitHub's

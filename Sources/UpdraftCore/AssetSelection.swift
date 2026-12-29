@@ -94,7 +94,7 @@ public struct AssetSelection: Sendable {
 
     /// Tokens that name another operating system. A leading `.` marks a file
     /// extension, which only matches at the end of the name; every other token
-    /// matches anywhere in the lowercased name.
+    /// is checked against the lowercased name, including versioned labels.
     private static let otherOperatingSystemTokens: [String] = {
         #if os(macOS)
         return ["linux", "ubuntu", "debian", "flatpak", "appimage",
@@ -121,8 +121,26 @@ public struct AssetSelection: Sendable {
 
     private static func namesOtherOperatingSystem(_ name: String) -> Bool {
         let lowered = name.lowercased()
+        #if os(macOS)
+        // Darwin64 ends with Win64. A separate Win64 label must still veto it.
+        // Limit the exception to that label so RadarWindows still matches.
+        let labels = tokens(in: lowered).filter { $0 != "darwin64" }.joined(separator: "-")
+        #else
+        let labels = lowered
+        #endif
         return otherOperatingSystemTokens.contains { token in
-            token.hasPrefix(".") ? lowered.hasSuffix(token) : lowered.contains(token)
+            if token.hasPrefix(".") { return lowered.hasSuffix(token) }
+            if token == "mac" {
+                // Before an explicit Linux label, a product name such as
+                // MachineTools may contain "mac". A separate Mac label or
+                // any macOS label (including macOS14) still excludes it.
+                let words = tokens(in: labels)
+                if let linux = words.firstIndex(of: "linux") {
+                    return words[..<linux].contains("mac")
+                        || words[linux...].contains { $0.contains("mac") }
+                }
+            }
+            return labels.contains(token)
         }
     }
 
