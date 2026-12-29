@@ -103,6 +103,26 @@ final class AssetSelectionTests: XCTestCase {
         XCTAssertNil(release.preferredAsset)
     }
 
+    #if os(macOS) || os(Linux)
+    func testOperatingSystemHintsInsideLongerNames() throws {
+        #if os(macOS)
+        let native = "App-Darwin64.zip"
+        let foreign = ["App-Win64.zip", "App-Darwin64-Win64.zip",
+                       "App-Windows11.zip", "App-linux64.zip", "RadarWindows.zip"]
+        #else
+        let native = "MachineTools-linux.zip"
+        let foreign = ["MachineTools-mac.zip", "MachineTools-Linux-MAC.zip",
+                       "App-linux-macOS14.zip", "App-Darwin64.zip",
+                       "App-mac-arm64.zip", "App-macarm64.zip",
+                       "App-Linux-macarm64.zip", "App-mac-Linux.zip"]
+        #endif
+        XCTAssertEqual(try release(foreign + [native]).preferredAsset?.name, native)
+        for name in foreign {
+            XCTAssertNil(try release([name]).preferredAsset, name)
+        }
+    }
+    #endif
+
     func testForeignOperatingSystemAssetsAreNeverOffered() throws {
         #if os(macOS)
         let foreign = ["App-linux.dmg", "App-windows.zip", "App-ubuntu.pkg",
